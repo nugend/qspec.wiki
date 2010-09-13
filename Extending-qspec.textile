@@ -64,8 +64,6 @@ h3. @.tst.loadOutputModule@
 
 The idea behind the "output modules" is that all functions that produce output based on specification or expectation object input should go into a dictionary @.tst.output@ so that anyone who would like to define their own "output module" could safely package it within the @.tst@ namespace without clobbering any internals.  By using @.tst.loadOutputModule@ it would be clear which type of output would be used since only one dictionary of output functions would occupy @.tst.output@ at a time.
 
-If you would like to develop your own module, place it in "lib/output" and name it how you would like @.tst.loadOutputModule@ to load it.
-
 h4. @.tst.output.spec@
 
 This is the function that the [[test runner|Test Runner]] uses to print information about the test results to the console.  Given a specification object that has passed, it will not print anything.  If the specification object failed it will print information about all expectations that failed or errored.  It will also check a variable @.tst.output.mode@ to see if it is set to @`run@ or @`describe@.  If it is set to @`describe@, it will only print the descriptions from the specifications and expectations (a specification that has not run will have a result of @`didNotRun@, not @`pass@).
