@@ -23,3 +23,7 @@ h2. @alt@
  }
 </code>
 </pre>
+
+h2. @.tst.testFilePath@
+
+@.tst.testFilePath@ is a convenience function for getting hsym's to file relative to the directory that a test was loaded from.  You can use this to load data files for tests that aren't quite [[fixtures|Fixtures]] for example.
