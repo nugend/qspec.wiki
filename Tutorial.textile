@@ -6,11 +6,11 @@ h3. @curve-v1.q@
 <pre>
 <code>
 curve:{[syms;start;end];
-  v:select avgBucket:sum[size]%count[date], total: sum size by sym, time.minute from trade where date within `date$(start;end), sym in syms, time within `time$(start;end);
-  tv: exec sum total by sym from v;
-  `sym`minute xasc select avgBucket, pctDaily:total%tv[first sym] by sym,minute from v
+  v:select vol: sum size by sym, date, time.minute from trade where date within `date$(start;end), sym in syms, time within `time$(start;end);
+  tv: exec sum vol by sym from v;
+  numDates:exec count distinct date from v;
+  `sym`minute xasc select avgBucket: sum[vol]%numDates, pctDaily:sum[vol]%tv[first sym] by sym,minute from v
   }
-
 </code>
 </pre>
 
@@ -18,23 +18,29 @@ This is pretty simple and might represent what we would have after a very prelim
 
 <pre>
 <code>
-q)curve[`IBM`MSFT;2009.11.01T09:30;2009.11.30T16:00]                                                                                                                                
+q)curve[`IBM`MSFT;2009.11.01T09:30;2009.11.30T16:00]                                                                                                         
 sym minute| avgBucket pctDaily    
 ----------| ----------------------
-IBM 09:30 | 2828.571  0.00466508  
-IBM 09:31 | 3309.524  0.005458301 
-IBM 09:32 | 3654.545  0.006314351 
-IBM 09:33 | 3117.391  0.005631082 
-IBM 09:34 | 1308.333  0.002466053 
-IBM 09:35 | 412.5     0.0007775134
-IBM 09:36 | 3280.952  0.005411179 
-IBM 09:37 | 1363.636  0.002356101 
-IBM 09:38 | 484       0.0009502941
-IBM 09:39 | 904.1667  0.001704246 
-IBM 09:40 | 728       0.001429368 
-IBM 09:41 | 422.7273  0.0007303913
-IBM 09:42 | 1524      0.002992248 
-IBM 09:43 | 2800      0.005277667
+IBM 09:30 | 1980      0.00466508  
+IBM 09:31 | 2316.667  0.005458301 
+IBM 09:32 | 2680      0.006314351 
+IBM 09:33 | 2390      0.005631082 
+IBM 09:34 | 1046.667  0.002466053 
+IBM 09:35 | 330       0.0007775134
+IBM 09:36 | 2296.667  0.005411179 
+IBM 09:37 | 1000      0.002356101 
+IBM 09:38 | 403.3333  0.0009502941
+IBM 09:39 | 723.3333  0.001704246 
+IBM 09:40 | 606.6667  0.001429368 
+IBM 09:41 | 310       0.0007303913
+IBM 09:42 | 1270      0.002992248 
+IBM 09:43 | 2240      0.005277667 
+IBM 09:44 | 650       0.001531466 
+IBM 09:45 | 1033.333  0.002434638 
+IBM 09:46 | 430       0.001013123 
+IBM 09:47 | 2400      0.005654643 
+IBM 09:48 | 1003.333  0.002363955 
+IBM 09:49 | 946.6667  0.002230442
 </code>
 </pre>
 
@@ -68,7 +74,7 @@ q)`:trade set gen[`IBM`MSFT`AAPL;100 30 200f;1000 2000 10000;2009.11.01;30]
 
 Okay, so now that there is some data and some code, we have something that we can test.  Let's start with some pretty basic properties that the code should have.  First, the column indicating the percentage of the daily volume should probably add up to 1 for each symbol.  Next, if we were to calculate average daily volume and then sum the average bucket column, we should have matching values.  Finally, dividing the average bucket values by the average daily volume should yield values equal to the percentage of the daily volume.  We will begin by expressing these as  [[@expectations@|Expectations]] inside of a [[@specification@|Specifications]]:
 
-
+h3. @test_curve-vA.q@
 <pre>
 <code>
 .tst.desc["Volume curves"]{
@@ -81,7 +87,6 @@ Okay, so now that there is some data and some code, we have something that we ca
 
 Note that we haven't written any actual tests yet, just jotted down what we're going to be testing and roughly what behaviors we expect it to conform to.  Even this is enough to get some output from the testing tool however:
 
-h3. @test_curve-vA.q@
 <pre>
 <code>
 testq test_curve-vA.q --desc
@@ -101,13 +106,13 @@ h3. @test_curve-vB.q@
   should["have percentage values that add to 1"]{
     fixture `trade;
     c:curve[`IBM`MSFT;2009.11.01T09:30;2009.11.30T16:00];
-    (value exec first sum pctDaily by sym from c) musteq 1f; 
+    (value exec first sum pctDaily by sym from c) musteq 1f;
     c:curve[`IBM`MSFT;2009.11.01T12:00;2009.11.15T15:00];
-    (value exec first sum pctDaily by sym from c) musteq 1f; 
-    };  
+    (value exec first sum pctDaily by sym from c) musteq 1f;
+    };
   should["have average bucket volumes equal in sum to the average daily volume"]{};
   should["match the percentage of daily volume column to the average bucket column divided by ADV"]{};
-  };  
+  };
 </code>
 </pre>
 
@@ -116,7 +121,7 @@ We've established some simple tests that the outputs of the curve function match
 Running this test yields the following:
 <pre>
 <code>
-testq curve-v1.q test_curve-vA.q
+testq curve-v1.q test_curve-vB.q
 ...
 
 For 1 specifications, 3 expectations were run.
@@ -130,3 +135,32 @@ Moving on, we'll fill in the last two tests:
 
 
 h3. @test_curve-vC.q@
+<pre>
+<code>
+.tst.desc["Volume curves"]{
+  before{
+    fixture `trade;
+    };
+  should["have percentage values that add to 1"]{
+    c:curve[`IBM`MSFT;2009.11.01T09:30;2009.11.30T16:00];
+    (value exec first sum pctDaily by sym from c) musteq 1f;
+    c:curve[`IBM`MSFT;2009.11.01T12:00;2009.11.15T15:00];
+    (value exec first sum pctDaily by sym from c) musteq 1f;
+    };
+  alt{
+    before{
+      fixture `trade;
+      `adv mock exec avg vol by sym from select vol:sum size by sym, date from trade where date within 2009.11.01 2009.11.30,time within 09:30 16:00;
+      };
+    should["have average bucket volumes equal in sum to the average daily volume"]{
+      c:curve[`IBM`MSFT;2009.11.01T09:30;2009.11.30T16:00];
+      (exec first sum avgBucket by sym from c)[`MSFT`IBM] musteq adv[`MSFT`IBM];
+      };
+    should["match the percentage of daily volume column to the average bucket column divided by ADV"]{
+      c:curve[`IBM`MSFT;2009.11.01T09:30;2009.11.30T16:00];
+      (exec avgBucket%adv[first sym] by sym from c)[key pd] mustmatch pd[key pd:exec pctDaily by sym from c;];
+      };
+    };
+  };
+</code>
+</pre>
