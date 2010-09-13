@@ -37,8 +37,7 @@ q)\a
 </code>
 </pre>
 
-Please note that for this example and others on this page, we are ignoring that you would need to have written a test to actually be able to use the functions presented.  To see a more concrete example of this feature, please see the [[Tutorial]]
-
+p{font-size:x-small}. Please note that for this example and others on this page, we are ignoring that you would need to have written a test to actually be able to use the functions presented.  To see a more concrete example of this feature, please see the [[Tutorial]]
 
 @fixtureAs@ is a function which takes two arguments: The first argument is the name of the fixture to be loaded and the second argument is a name to assign the fixture to as opposed to the default.  If the fixture is a directory, the second argument is ignored.
 
