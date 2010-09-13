@@ -13,3 +13,5 @@ If you would like to learn about the whole framework, please read through the tu
 * [[Callbacks]]
 * [[Extending qspec]]
 * [[Replacing qutil Components]]
+
+You can also watch a "video presentation":http://www.youtube.com/watch?v=ZH6PozMeCJ4&fmt=22
