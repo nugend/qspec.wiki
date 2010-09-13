@@ -1,8 +1,10 @@
-Specifications are the contexts within which tests are defined.  Any logical unit of behavior or functionality will fit well within a single specification.  If you decide further on in your development cycle that the Specifications are too broad or too precise, split them up and reassemble them as you please.  Don't sweat it too much: while the name is important for you and your understanding of the tests and code, the framework doesn't really care.  
+Specifications are the contexts within which tests are defined.  Any logical unit of behavior or functionality will fit well within a single specification.  If you decide further on in your development cycle that the Specifications are too broad or too precise, split them up and reassemble them as you please.  Don't sweat it too much: while the name is important for you and your understanding of the tests and code, the framework doesn't really care.
 
 h2. @desc@
 
 The keyword that is used for test descriptions is @desc@.  It is a function taking two arguments: a descriptive name as a string and a function that will contain [[Expectations]].
+
+*Note*: The @desc@ keyword actually returns a dictionary containing the description dictionary.  If you are using the [[test runner|Test Runner]] or otherwise are not assigning the result to a variable, place a semicolon after the closing brace or you will have undesired output to the console.
 
 You'll notice that this conflicts with the standard descending order keyword.  This name was chosen because it is not anticipated that the keyword would be used without referring to its home context, @.tst@.  As such, you will typically be typing @.tst.desc@.  Reassigning the function name to something that you prefer is perfectly reasonable.
 
