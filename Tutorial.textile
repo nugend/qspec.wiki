@@ -1,4 +1,4 @@
-In this tutorial, we will cover how to test a piece of code used for calculating volume curves with qspec and using qspec to help ensure the validity of the code as we change and refactor it to suit the changing capabilities that the code needs to support.
+In this tutorial, we will cover how to test a piece of code used for calculating volume curves with qspec and using qspec to help ensure the validity of the code as we change and refactor it to suit the changing capabilities that the code needs to support.  Familiarity with q is assumed and the individual qspec functions are not covered in depth.  Please refer to the reference pages for further details.
 
 To start with, let's take a look at the code currently being used for calculating the volume curves.
 
@@ -6,10 +6,11 @@ h3. @curve-v1.q@
 <pre>
 <code>
 curve:{[syms;start;end];
-  v:select avgBucket:avg volume, total: sum volume by sym, time.minute from trade where date within `date$(start;end), sym in syms, time within `time$(start;end);
+  v:select avgBucket:sum[size]%count[date], total: sum size by sym, time.minute from trade where date within `date$(start;end), sym in syms, time within `time$(start;end);
   tv: exec sum total by sym from v;
-  `sym`minute xasc select avgBucket, pctDaily:total%tv[first sym] by sym,minute from v 
+  `sym`minute xasc select avgBucket, pctDaily:total%tv[first sym] by sym,minute from v
   }
+
 </code>
 </pre>
 
@@ -17,27 +18,23 @@ This is pretty simple and might represent what we would have after a very prelim
 
 <pre>
 <code>
-q)curve[`IBM`MSFT;2009.11.01T09:30;2009.11.30T16:00]                                                                                                                     
+q)curve[`IBM`MSFT;2009.11.01T09:30;2009.11.30T16:00]                                                                                                                                
 sym minute| avgBucket pctDaily    
 ----------| ----------------------
-IBM 09:30 | 792       0.00466508  
-IBM 09:31 | 965.2778  0.005458301 
-IBM 09:32 | 980.4878  0.006314351 
-IBM 09:33 | 874.3902  0.005631082 
-IBM 09:34 | 360.9195  0.002466053 
-IBM 09:35 | 135.6164  0.0007775134
-IBM 09:36 | 970.4225  0.005411179 
-IBM 09:37 | 394.7368  0.002356101 
-IBM 09:38 | 134.4444  0.0009502941
-IBM 09:39 | 271.25    0.001704246 
-IBM 09:40 | 271.6418  0.001429368 
-IBM 09:41 | 140.9091  0.0007303913
-IBM 09:42 | 656.8966  0.002992248 
-IBM 09:43 | 1018.182  0.005277667 
-IBM 09:44 | 274.6479  0.001531466 
-IBM 09:45 | 387.5     0.002434638 
-IBM 09:46 | 163.2911  0.001013123 
-IBM 09:47 | 800       0.005654643
+IBM 09:30 | 2828.571  0.00466508  
+IBM 09:31 | 3309.524  0.005458301 
+IBM 09:32 | 3654.545  0.006314351 
+IBM 09:33 | 3117.391  0.005631082 
+IBM 09:34 | 1308.333  0.002466053 
+IBM 09:35 | 412.5     0.0007775134
+IBM 09:36 | 3280.952  0.005411179 
+IBM 09:37 | 1363.636  0.002356101 
+IBM 09:38 | 484       0.0009502941
+IBM 09:39 | 904.1667  0.001704246 
+IBM 09:40 | 728       0.001429368 
+IBM 09:41 | 422.7273  0.0007303913
+IBM 09:42 | 1524      0.002992248 
+IBM 09:43 | 2800      0.005277667
 </code>
 </pre>
 
@@ -68,3 +65,68 @@ q)`:trade set gen[`IBM`MSFT`AAPL;100 30 200f;1000 2000 10000;2009.11.01;30]
 `:trade
 </pre>
 </code>
+
+Okay, so now that there is some data and some code, we have something that we can test.  Let's start with some pretty basic properties that the code should have.  First, the column indicating the percentage of the daily volume should probably add up to 1 for each symbol.  Next, if we were to calculate average daily volume and then sum the average bucket column, we should have matching values.  Finally, dividing the average bucket values by the average daily volume should yield values equal to the percentage of the daily volume.  We will begin by expressing these as  [[@expectations@|Expectations]] inside of a [[@specification@|Specifications]]:
+
+
+<pre>
+<code>
+.tst.desc["Volume curves"]{
+  should["have percentage values that add to 1"]{};
+  should["have average bucket volumes equal in sum to the average daily volume"]{};
+  should["match the percentage of daily volume column to the average bucket column divided by ADV"]{};
+  };
+</code>
+</pre>
+
+Note that we haven't written any actual tests yet, just jotted down what we're going to be testing and roughly what behaviors we expect it to conform to.  Even this is enough to get some output from the testing tool however:
+
+h3. @test_curve-vA.q@
+<pre>
+<code>
+testq test_curve-vA.q --desc
+Volume curves::
+- should have percentage values that add to 1
+- should have average bucket volumes equal in sum to the average daily volume
+- should match the percentage of daily volume column to the average bucket column divided by ADV
+</code>
+</pre>
+
+Now, let's move on to defining one of the tests.
+
+h3. @test_curve-vB.q@
+<pre>
+<code>
+.tst.desc["Volume curves"]{
+  should["have percentage values that add to 1"]{
+    fixture `trade;
+    c:curve[`IBM`MSFT;2009.11.01T09:30;2009.11.30T16:00];
+    (value exec first sum pctDaily by sym from c) musteq 1f; 
+    c:curve[`IBM`MSFT;2009.11.01T12:00;2009.11.15T15:00];
+    (value exec first sum pctDaily by sym from c) musteq 1f; 
+    };  
+  should["have average bucket volumes equal in sum to the average daily volume"]{};
+  should["match the percentage of daily volume column to the average bucket column divided by ADV"]{};
+  };  
+</code>
+</pre>
+
+We've established some simple tests that the outputs of the curve function match the expectation.  These are pretty much happy path scenarios, but they'll be good enough for now.  Also note that we have used the [[@fixture@|Fixtures]] function to load in the test data that we generated earlier. 
+
+Running this test yields the following:
+<pre>
+<code>
+testq curve-v1.q test_curve-vA.q
+...
+
+For 1 specifications, 3 expectations were run.
+3 passed, 0 failed.  0 errors.
+</code>
+</pre>
+
+Currently, empty specifications will report as having passed.  For the time being, please be careful that you ensure not to leave a test empty before committing.  I apologize for the inconvenience.
+
+Moving on, we'll fill in the last two tests:
+
+
+h3. @test_curve-vC.q@
