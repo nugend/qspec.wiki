@@ -518,7 +518,7 @@ For 1 specifications, 8 expectations were run.
 </code>
 </pre>
 
-Finally, let's add a test or two for that helper function.
+Finally, let's add a test or two for that helper function since it turned out to be pretty important and we didn't think of it as part of the design beforehand while coming up with the new test cases.
 
 h3. @test_curve-vH.q@
 
