@@ -4,6 +4,6 @@ If you would like to replace the usage of these components, do a search for @.ut
 
 In order to support fixture lookups within the same path as a test file, the function that replaces @.utl.require@ should set some global variable that indicates which path a test file is being loaded at.  This variable should replace @.utl.FILELOADING@
 
-Finally, in the [[Test Runner|test runner] replace @.utl.addOpt@ references with whatever option loading facility you would like to use and determine some way of replacing @.utl.args@ with the non-optional parameters to the runner.
+Finally, in the [[test runner|Test Runner]] replace @.utl.addOpt@ references with whatever option loading facility you would like to use and determine some way of replacing @.utl.args@ with the non-optional parameters to the runner.
 
 *Note*: I generally do not recommend going to this length.  Unless you absolutely cannot use the qutil package, please consider using it.  It should be possible to have qutil interoperate with your existing packaging system.
