@@ -176,6 +176,8 @@ With these tests, we've added an [[@alt@|Helpers]] block, which allows us to rep
 
 h2. Refactoring
 
+h3. Change 1
+
 Now that the curves have been in use for a while, a new request comes in asking to be able to run the curve for each symbol on a different time period.
 
 The first thing to do is to create a new test for this scenario.  This should let us know what breaks when we use our code in an unexpected way.
@@ -324,6 +326,8 @@ For 1 specifications, 4 expectations were run.
 </code>
 </pre>
 
+h3. Change 2
+
 After finishing this, it turns out that we have interpreted the requirements incorrectly; what is actually desired is to vary the time *and* date for each symbol in the request.  Again, the first thing to do is to add a test for this scenario.
 
 h3. @test_curve-vE.q@
@@ -354,6 +358,8 @@ For 1 specifications, 5 expectations were run.
 </pre>
 
 Ah, excellent.  The code was already suitable for this variation.
+
+h3. Change 3
 
 Again, we'll imagine that the requirements have changed in more ways.  This time, there are two changes requested: the user wishes to have the total time and total number of days that the curve was calculated over returned with the curve *and* they would like to be able to generate multiple curves for the same symbol (i.e. MSFT over two separate date ranges).
 
