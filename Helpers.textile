@@ -4,13 +4,11 @@ h2. @before@ and @after@
 
 Both @before@ and @after@ are very simple.  They are both monadic functions that take a function and execute their argument.  They will each run before and after an individual expectation (as their names would imply).  In the case of fuzz expectations, they do not run before and after each individual test run, but rather before and after all of the test runs (ie: once).  You can use any function within the @before@ and @after@ statements; using [[@must@|Mocking]] is  discouraged though as it can be confusing and failed assertions in @before@ and @after@ statements may be ignored.
 
-See the "example":#alt-example below
-
 h2. @alt@
 
 @alt@ is a simple way of providing an alternative context for @before@ and @after@ as you may want to have several tests within the same [[ specification|Specifications ]] that require different pre and post-requisites.
 
-<pre id="alt-example">
+<pre>
 <code>
 .tst.desc["Some Object"]{
  before {`foo mock 1};
@@ -23,18 +21,3 @@ h2. @alt@
  }
 </code>
 </pre>
-
-h2. @.tst.testFilePath@
-
-@.tst.testFilePath@ is a convenience function for getting hsym's to file relative to the directory that a test was loaded from.  You can use this to load data files for tests that aren't quite [[fixtures|Fixtures]] for example.
-
-In this example, there is a file text.txt in the same directory as the test file you are loading:
-
-<pre>
-<code>
-file:.tst.testFilePath `text.txt
-read0 file
-</code>
-</pre>
-
-Currently, it is not loaded into a main namespace because it is under evaluation.
