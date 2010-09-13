@@ -27,3 +27,14 @@ h2. @alt@
 h2. @.tst.testFilePath@
 
 @.tst.testFilePath@ is a convenience function for getting hsym's to file relative to the directory that a test was loaded from.  You can use this to load data files for tests that aren't quite [[fixtures|Fixtures]] for example.
+
+In this example, there is a file text.txt in the same directory as the test file you are loading:
+
+<pre>
+<code>
+file:.tst.testFilePath `text.txt
+read0 file
+</code>
+</pre>
+
+Currently, it is not loaded into a main namespace because it is under evaluation.
