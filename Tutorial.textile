@@ -69,7 +69,7 @@ gen:{[syms;prices;nums;start;days];
 
 <pre>
 <code>
-q gen.q -S 200
+q ../gen.q -S 200
 KDB+ 2.6 2009.12.04 Copyright (C) 1993-2009 Kx Systems
 q)`:trade set gen[`IBM`MSFT`AAPL;100 30 200f;1000 2000 10000;2009.11.01;30]
 `:trade
@@ -409,7 +409,18 @@ For 1 specifications, 8 expectations were run.
 </code>
 </pre>
 
-So we'll now go and update the code to make the new tests pass:
+So we'll now go and update the code to make the new tests pass.  Before we run the test though, let's change the format of the trade fixture from a single file to a partitioned database
+
+<pre>
+<code>
+mv trade tradef
+mkdir trade
+q tradef
+q)\cd trade
+q){t:` sv (`:.;`$string y;`trade;`);.[t;();:;.Q.en[`:.] select from x where date = y];@[t;`sym;`p#]}[trade] each exec distinct date from trade
+`:./2009.11.01/trade/`:./2009.11.02/trade/`:./2009.11.03/trade/`:./2009.11.04..
+</code>
+</pre>
 
 h3. "@curve-v4.q@":http://github.com/DannoHung/qspec/blob/tutorial/curve-v4.q
 
@@ -451,6 +462,7 @@ Note that since the format of the output also changed this time, some of the oth
 
 <pre>
 <code>
+testq curve-v4.q test_curve-vF.q
 EEE.....
 
 Volume curves::
