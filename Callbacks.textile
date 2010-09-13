@@ -1,0 +1,9 @@
+There are currently a few callbacks available in the framework to allow end users to simply introspect or change the behavior of qspec.  More callbacks may be added later.
+
+h2. @.tst.callbacks.descLoaded@
+
+This callback is called with the specification object created after a [[specification|Specifications]] has been created using the @.tst.desc@ keyword.  The [[test runner|Test Runner]] uses this callback to collect specifications without having to assign them to a variable explicitly.
+
+h2. @.tst.callbacks.expecRan@
+
+This callback is called with the expectation object that each expectation generates after it has been run.  The [[test runner|Test Runner]] uses this callback to provide the status line summary as the tests run before test results are fully displayed.
