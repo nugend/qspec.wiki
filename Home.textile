@@ -8,6 +8,7 @@ If you would like to learn about the whole framework, please read through the tu
 * [[Assertions]] - (keywords: @must@, @musteq@, @mustlike@, @mustthrow@, ...)
 * [[Mocking]] - (keywords: @mock@)
 * [[Fixtures]] - (keywords: @fixture@, @fixtureAs@)
+* [[Helpers]] - (keywords: @before@, @after@, @alt@)
 * [[Test Runner]]
 * [[Callbacks]]
 * [[Extending qspec]]
