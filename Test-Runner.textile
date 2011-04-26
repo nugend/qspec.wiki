@@ -128,6 +128,14 @@ $ testq --desc lib/init.q test/ --only "*Mocking*" --exclude "*Mocking*"
 </code>
 </pre>
 
+h3(#fail-hard). @fail-hard@
+
+The @fail-hard@ option executes the test runner as usual with the exception that as soon as an error or failure in a test is detected, no further tests are run and the state of the test is recreated up to the point that the error occurred. For example, if an error occurred inside the main body of a test, all the mocked values and fixtures loaded within the before block will be present and available and the assertions and other test helpers will be available to run with a simple copy and paste.
+
+h3(#fail-fast). @fail-fast@
+
+The @fail-fast@ option executes the test runner as usual with the exception that as soon as an error or failure in a test is detected, no further tests are run. The main way this differs from @fail-hard@ is that the test runner usually exits immediately (unless @noquit@ is enabled). This can be useful for short circuiting a long series of tests for automated build verification.
+
 h3(#no-quit). @noquit@
 
 The @noquit@ option changes the normal behavior of the test runner.  If present, after the tests have run, you can continue to interact with the q console.  This can be particularly useful if you would like to replicate and introspect a failing test.
