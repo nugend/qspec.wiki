@@ -4,7 +4,7 @@ h2. Basics
 
 To start with, let's take a look at the code currently being used for calculating the volume curves.
 
-h3. "@curve-v1.q@":http://github.com/DannoHung/qspec/blob/tutorial/curve-v1.q
+h3. "@curve-v1.q@":http://github.com/nugend/qspec/blob/tutorial/curve-v1.q
 
 <pre>
 <code>
@@ -51,7 +51,7 @@ Now, ideally, you would actually be using somewhat real data to test against.  S
 
 If you would like to follow along exactly, here is the code I'm using to make the random data and the commands used to generate it:
 
-h3. "@gen.q@":http://github.com/DannoHung/qspec/blob/tutorial/gen.q
+h3. "@gen.q@":http://github.com/nugend/qspec/blob/tutorial/gen.q
 
 <pre>
 <code>
@@ -78,7 +78,7 @@ q)`:trade set gen[`IBM`MSFT`AAPL;100 30 200f;1000 2000 10000;2009.11.01;30]
 
 Okay, so now that there is some data and some code, we have something that we can test.  Let's start with some pretty basic properties that the code should have.  First, the column indicating the percentage of the daily volume should probably add up to 1 for each symbol.  Next, if we were to calculate average daily volume and then sum the average bucket column, we should have matching values.  Finally, dividing the average bucket values by the average daily volume should yield values equal to the percentage of the daily volume.  We will begin by expressing these as  [[@expectations@|Expectations]] inside of a [[@specification@|Specifications]]:
 
-h3. "@test_curve-vA.q@":http://github.com/DannoHung/qspec/blob/tutorial/test_curve-vA.q
+h3. "@test_curve-vA.q@":http://github.com/nugend/qspec/blob/tutorial/test_curve-vA.q
 
 <pre>
 <code>
@@ -104,7 +104,7 @@ Volume curves::
 
 Now, let's move on to defining one of the tests.
 
-h3. "@test_curve-vB.q@":http://github.com/DannoHung/qspec/blob/tutorial/test_curve-vB.q
+h3. "@test_curve-vB.q@":http://github.com/nugend/qspec/blob/tutorial/test_curve-vB.q
 
 <pre>
 <code>
@@ -140,7 +140,7 @@ Currently, empty specifications will report as having passed.  For the time bein
 Moving on, we'll fill in the last two tests:
 
 
-h3. "@test_curve-vC.q@":http://github.com/DannoHung/qspec/blob/tutorial/test_curve-vC.q
+h3. "@test_curve-vC.q@":http://github.com/nugend/qspec/blob/tutorial/test_curve-vC.q
 
 <pre>
 <code>
@@ -182,7 +182,7 @@ Now that the curves have been in use for a while, a new request comes in asking 
 
 The first thing to do is to create a new test for this scenario.  This should let us know what breaks when we use our code in an unexpected way.
 
-h3. "@test_curve-vD.q@":http://github.com/DannoHung/qspec/blob/tutorial/test_curve-vD.q
+h3. "@test_curve-vD.q@":http://github.com/nugend/qspec/blob/tutorial/test_curve-vD.q
 
 <pre>
 <code>
@@ -224,7 +224,7 @@ For 1 specifications, 4 expectations were run.
 
 It looks like this fails.  Investigating the source code quickly shows that we are attempting to use within on vectors containing very many elements (the date and time columns) against vectors containing a small number of elements (the start and end arguments).  What is needed is to expand the right hand vectors to match the length of the left hand vector.  We will accomplish this with a keyed table and retry.
 
-h3. "@curve-v2.q@":http://github.com/DannoHung/qspec/blob/tutorial/curve-v2.q
+h3. "@curve-v2.q@":http://github.com/nugend/qspec/blob/tutorial/curve-v2.q
 
 <pre>
 <code>
@@ -305,7 +305,7 @@ b| 1 3
 Let's fix that and try again.
 
 
-h3. "@curve-v3.q@":http://github.com/DannoHung/qspec/blob/tutorial/curve-v3.q
+h3. "@curve-v3.q@":http://github.com/nugend/qspec/blob/tutorial/curve-v3.q
 
 <pre>
 <code>
@@ -330,7 +330,7 @@ h3. Change 2
 
 After finishing this, it turns out that we have interpreted the requirements incorrectly; what is actually desired is to vary the time *and* date for each symbol in the request.  Again, the first thing to do is to add a test for this scenario.
 
-h3. "@test_curve-vE.q@":http://github.com/DannoHung/qspec/blob/tutorial/test_curve-vE.q
+h3. "@test_curve-vE.q@":http://github.com/nugend/qspec/blob/tutorial/test_curve-vE.q
 
 <pre>
 <code>
@@ -365,7 +365,7 @@ Again, we'll imagine that the requirements have changed in more ways.  This time
 
 As an aside, I'd like to mention that it is not strictly necessary to always write your tests before you write your code.  Within this tutorial, I have been creating the tests beforehand simply for consistency.  In practice, I sometimes find it easier to experiment with code and knock together something bascially functional before writing the tests.  Use your discretion to decide when you should start adding tests, but keep in mind that it's much harder to get decent test coverage from scratch than it is to grow your tests along with your code.
 
-h3. "@test_curve-vF.q@":http://github.com/DannoHung/qspec/blob/tutorial/test_curve-vF.q
+h3. "@test_curve-vF.q@":http://github.com/nugend/qspec/blob/tutorial/test_curve-vF.q
 
 <pre>
 <code>
@@ -422,7 +422,7 @@ q){t:` sv (`:.;`$string y;`trade;`);.[t;();:;.Q.en[`:.] select from x where date
 </code>
 </pre>
 
-h3. "@curve-v4.q@":http://github.com/DannoHung/qspec/blob/tutorial/curve-v4.q
+h3. "@curve-v4.q@":http://github.com/nugend/qspec/blob/tutorial/curve-v4.q
 
 <pre>
 <code>
@@ -484,7 +484,7 @@ For 1 specifications, 8 expectations were run.
 
 We'll need to go back in and edit our earlier tests to match the different output format.
 
-h3. "@test_curve-vG.q@":http://github.com/DannoHung/qspec/blob/tutorial/test_curve-vG.q
+h3. "@test_curve-vG.q@":http://github.com/nugend/qspec/blob/tutorial/test_curve-vG.q
 
 <pre>
 <code>
@@ -531,7 +531,7 @@ For 1 specifications, 8 expectations were run.
 
 Finally, let's add a test or two for that helper function since it turned out to be pretty important and we didn't think of it as part of the design beforehand while coming up with the new test cases.
 
-h3. "@test_curve-vH.q@":http://github.com/DannoHung/qspec/blob/tutorial/test_curve-vH.q
+h3. "@test_curve-vH.q@":http://github.com/nugend/qspec/blob/tutorial/test_curve-vH.q
 
 <pre>
 <code>
@@ -571,7 +571,7 @@ For 2 specifications, 9 expectations were run.
 
 Whoops!  Guess I've made a logic error in the @boundaries@ function.  Taking a look at it, it's pretty clear that the conditional test line is the culprit, causing @3 4t@ to be appended rather than integrated with the existing boundary.  The fix is simple:
 
-h3. "@curve-v5.q@":http://github.com/DannoHung/qspec/blob/tutorial/curve-v5.q
+h3. "@curve-v5.q@":http://github.com/nugend/qspec/blob/tutorial/curve-v5.q
 
 <pre>
 <code>
@@ -607,4 +607,4 @@ We'll stop here.  You've seen how to get some basic tests written with previousl
 
 I hope you've noticed the following things throughout the tutorial.  First, usually we try to test only the interface of the code in question: what goes in and comes out.  This is almost always the best way to make sure that your tests are durable to changes.  It's not always possible and when making system calls or interfacing with existing API's it's almost surely impossible, so don't worry too much when you violate that maxim.  Second, good unit testing is an incomplete, iterative process; it won't prevent bugs that you don't think to look for and it can only test as far as the limits of your code.  Third, if you are, in fact, a perfect programmer, you don't need unit tests.  At least some of the mistakes that fall out through testing in this tutorial are mistakes I actually made while writing the volume curve code.  I didn't include all of my mistakes or you'd never finish reading it.  Since I am not a perfect programmer, I try to guard my deficiencies with tests.
 
-All the versions of the code files are available "here":http://github.com/DannoHung/qspec/tree/tutorial if you'd like to play with them as well.
+All the versions of the code files are available "here":http://github.com/nugend/qspec/tree/tutorial if you'd like to play with them as well.
