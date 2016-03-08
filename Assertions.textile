@@ -16,11 +16,11 @@ h3. mustdelta
 
 h3. mustthrow
 
-@mustthrow@ takes two arguments: an empty list, a character list of the error that is expected to be thrown (such as "type"), or a list of character lists of the errors that could be thrown, and a function to execute.  If no error is thrown, or the error thrown does not match one of the provided errors, the assertions fails.
+@mustthrow@ takes two arguments. The first argument is an empty list, a character list of the error that is expected to be thrown (such as "type"), or a list of character lists of the errors that could be thrown. The second argument is a function or function literal taking one argument, a list whose first element is a function and the remaining elements are the arguments to the function, or a string to evaluate. If no error is thrown, or the error thrown does not match one of the provided errors, the assertions fails.
 
 h3. mustnotthrow
 
-@mustnotthrow@ takes two arguments: an empty list, a character list of an error that is not expected to be thrown, or a list of character lists of errors that should not be thrown, and a function to execute.  If an error is thrown, or the error thrown matches one of the provided errors , the assertion fails.
+@mustnotthrow@ takes two arguments. The first argument is an empty list, a character list of the error that is expected to be thrown (such as "type"), or a list of character lists of the errors that could be thrown. The second argument is a function or function literal taking one argument, a list whose first element is a function and the remaining elements are the arguments to the function, or a string to evaluate. If an error is thrown, or the error thrown matches one of the provided errors, the assertion fails.
 
 h2(#plain-asserts). Plain Assertions
 
